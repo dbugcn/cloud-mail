@@ -379,6 +379,8 @@ const zh = {
     details: '详情',
     userDetails: '用户详情',
     markAsRead: '标为已读',
+    translate: '翻译',
+    showOriginal: '显示原文',
     star: '星标',
     setRole: '设置权限',
     adminDeleteUser: '删除用户',

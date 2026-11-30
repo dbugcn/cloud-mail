@@ -1,5 +1,6 @@
 import http from '@/axios/index.js';
 
+
 export function emailList(accountId, allReceive, emailId, timeSort, size, type, full, searchParams = {}) {
     const {type: searchType, text, startDate, endDate} = searchParams
     return http.get('/email/list', {params: {accountId, allReceive, emailId, timeSort, size, type, full, searchType, text, startDate, endDate}})
@@ -17,11 +18,16 @@ export function emailRead(emailIds) {
     return http.put('/email/read', {emailIds})
 }
 
-export function emailSend(form,progress) {
-    return http.post('/email/send', form,{
+export function emailSend(form, progress) {
+    return http.post('/email/send', form, {
         onUploadProgress: (e) => {
             progress(e)
         },
         noMsg: true
     })
+}
+
+// 邮件翻译：把详情页已解析的标题与正文发给后端翻译接口
+ export function emailTranslate(data) {
+    return http.post('/email/translate', data, {timeout: 60 * 1000})
 }
