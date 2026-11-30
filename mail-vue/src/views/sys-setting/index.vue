@@ -412,6 +412,20 @@
                   </el-button>
                 </div>
               </div>
+              <div class="setting-item">
+                <div><span>{{ $t('mailTranslate') }}</span></div>
+                <div>
+                  <el-switch @change="changeField('mailTranslate', $event)"  :before-change="beforeChange" :active-value="0" :inactive-value="1" v-model="setting.mailTranslate"/>
+                  </div>
+                </div>
+              <div class="setting-item">
+                <div><span>{{ $t('translateSettings') }}</span></div>
+                <div class="forward">
+                  <el-button class="opt-button" size="small" type="primary" @click="openTranslateSettings">
+                    <Icon icon="fluent:settings-48-regular" width="18" height="18"/>
+                    </el-button>
+                  </div>
+                </div>
             </div>
           </div>
 
@@ -921,6 +935,28 @@ Authorization: &lt;secret&gt;</pre>
         </el-form>
         <el-button type="primary" style="width: 100%;" :loading="settingLoading" @click="saveAiCodeFilter">{{ $t('save') }}</el-button>
       </el-dialog>
+          <el-dialog v-model="translateSettingsShow" class="forward-dialog" @closed="resetTranslateSettings">
+            <template #header>
+              <div class="forward-head">
+                <span class="forward-set-title">{{ $t('translateSettings') }}</span>
+                </div>
+              </template>
+            <el-form>
+              <el-form-item :label="t('translateTargetLang')" label-position="top">
+                <el-select v-model="translateTargetLang" style="width: 100%">
+                  <el-option value="auto" :label="t('translateTargetLangAuto')"/>
+                  <el-option value="zh-CN" :label="t('translateTargetLangZh')"/>
+                  <el-option value="en" :label="t('translateTargetLangEn')"/>
+                  <el-option value="ja" :label="t('translateTargetLangJa')"/>
+                  <el-option value="ko" :label="t('translateTargetLangKo')"/>
+                  </el-select>
+                </el-form-item>
+              <el-form-item :label="t('translateRule')" label-position="top">
+                <el-input v-model="translateRule" type="textarea" :rows="8" :placeholder="t('translateRulePlaceholder')"/>
+                </el-form-item>
+              </el-form>
+            <el-button type="primary" style="width: 100%;" :loading="settingLoading" @click="saveTranslateSettings">{{ $t('save') }}</el-button>
+        </el-dialog>
     </el-scrollbar>
   </div>
 </template>
@@ -962,6 +998,10 @@ const resendTokenFormShow = ref(false)
 const blackFormShow = ref(false)
 const autoCleanShow = ref(false)
 const aiCodeFilterShow = ref(false)
+  const translateSettingsShow = ref(false)
+  const translateTargetLang = ref('auto')
+  const translateRule = ref('')
+  const DEFAULT_TRANSLATE_RULE = 'Only output the translated text, without any explanation. Keep URLs, email addresses, numbers, and verification codes unchanged. Preserve line breaks. If the text is already in the target language, return it unchanged. Do not expand or add content.';
 const turnstileShow = ref(false)
 const tgSettingShow = ref(false)
 const noticePopupShow = ref(false)
@@ -1110,6 +1150,7 @@ function getSettings() {
     resetEmailPrefix()
     resetBlackList()
     resetAiCodeFilter()
+    resetTranslateSettings()
     nextTick(() => {
       settingReady.value = true
     })
@@ -1648,6 +1689,17 @@ function openBlackListForm() {
 function openAiCodeFilter() {
   aiCodeFilterShow.value = true
 }
+  function openTranslateSettings() {
+    resetTranslateSettings()
+    translateSettingsShow.value = true
+  }
+  function resetTranslateSettings() {
+    translateTargetLang.value = setting.value.mailTranslateTargetLang || 'auto'
+    translateRule.value = setting.value.mailTranslateRule || DEFAULT_TRANSLATE_RULE
+  }
+  function saveTranslateSettings() {
+    editSetting({mailTranslateTargetLang: translateTargetLang.value, mailTranslateRule: translateRule.value})
+  }
 
 function saveResendToken() {
   const settingForm = {
@@ -1736,6 +1788,7 @@ function editSetting(settingForm, refreshStatus = true) {
     addS3Show.value = false
     emailPrefixShow.value = false
     aiCodeFilterShow.value = false
+    translateSettingsShow.value = false
     autoCleanShow.value = false
     oauthSettingShow.value = false
   }).catch((e) => {
