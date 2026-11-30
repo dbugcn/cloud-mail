@@ -74,6 +74,9 @@ function updateContent() {
   // 只取 CSSOM 解析后的声明。属性值里的标签不会再被当成 HTML。
   if (doc.body?.style?.cssText) {
     content.style.cssText = doc.body.style.cssText
+    // 容器背景强制透明，不沿用邮件 body 的背景色
+    content.style.background = 'transparent'
+    content.style.backgroundColor = 'transparent'
   }
 
   for (const node of doc.head.querySelectorAll('style')) {
