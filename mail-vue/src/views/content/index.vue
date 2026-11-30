@@ -148,6 +148,10 @@ async function handleTranslate() {
       html: email.value.content,
       targetLang
     })
+    if (data && data.status === 'skipped') {
+      ElMessage.info(t('translateSkipped'))
+      return
+    }
     // 只从响应对象上分别取 subject / text 赋值，不把整个响应或其他内容当作译文
     translated.value = {
       subject: (data && data.subject) || email.value.subject,
@@ -155,7 +159,7 @@ async function handleTranslate() {
     }
     showTranslated.value = true
   } catch (e) {
-    // axios 拦截器已弹出错误提示
+    ElMessage.error(t('translateFailed'))
   } finally {
     translating.value = false
   }
