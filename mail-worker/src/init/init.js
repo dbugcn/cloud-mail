@@ -3,10 +3,13 @@ import userService from '../service/user-service';
 
 const dbInit = {
 	async init(c) {
+
+		
 		const secret = c.req.param('secret');
 		if (secret !== c.env.jwt_secret) {
 			return c.text('❌ JWT secret mismatch');
 		}
+		
 		await this.intDB(c);
 		await this.v2_3DB(c);
 		await this.v2_4DB(c);
@@ -37,6 +40,7 @@ const dbInit = {
 			console.warn(`sql skip:${e.message}`);
 		}
 	},
+	
 	async v3_6DB(c) {
 		try {
 			// 保留当前的 1（关闭）和 2（开启），只转换旧版的关闭值和刷新间隔。
@@ -46,6 +50,7 @@ const dbInit = {
 			`).run();
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
+		
 		}
 		try {
 			await c.env.db.batch([
@@ -55,13 +60,16 @@ const dbInit = {
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
 		}
-	},
+		},
+	
 	async v3_5DB(c) {
 		await c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_user_create_time ON email(user_id, create_time)`).run();
 	},
+	
 	async v3_4DB(c) {
 		try {
 			await c.env.db.prepare(`ALTER TABLE email ADD COLUMN sender_email TEXT NOT NULL DEFAULT '';`).run();
+		
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
 		}
@@ -76,6 +84,8 @@ const dbInit = {
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
 		}
+		
+		
 		try {
 			await c.env.db.batch([
 				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN webhook_url TEXT NOT NULL DEFAULT '';`),
@@ -87,6 +97,7 @@ const dbInit = {
 			console.warn(`sql skip:${e.message}`);
 		}
 	},
+	
 	async v3_2DB(c) {
 		try {
 			await c.env.db.batch([
@@ -103,6 +114,7 @@ const dbInit = {
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
 		}
+		
 		try {
 			await c.env.db.batch([
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_list_user ON email(user_id, type, is_del, email_id)`),
@@ -116,7 +128,7 @@ const dbInit = {
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_send_email_nocase ON email(send_email COLLATE NOCASE)`),
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_noone_id ON email(email_id) WHERE status = 7`),
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_type_id ON email(type, email_id)`),
-				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_account_user_del_sort ON account(user_id, is_del, sort)`),
+				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_account_user_del_sort ON account(user_id, is_del, sort, account_id)`),
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_saving_account ON email(account_id) WHERE status = 6`),
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_type_name ON email(type, name)`),
 				c.env.db.prepare(`CREATE INDEX IF NOT EXISTS idx_email_type_create_time ON email(type, create_time)`),
@@ -131,6 +143,9 @@ const dbInit = {
 			console.warn(`跳过索引：${e.message}`);
 		}
 	},
+
+	
+	
 	async v3_1DB(c) {
 		try {
 			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN sync_delete INTEGER NOT NULL DEFAULT 0;`).run();
@@ -218,12 +233,16 @@ const dbInit = {
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
 		}
+		
+		
 		try {
 			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN min_email_prefix INTEGER NOT NULL DEFAULT 1;`).run();
 		} catch (e) {
 			console.warn(`sql skip:${e.message}`);
 		}
+	
 	},
+	
 	async v2_3DB(c) {
 		try {
 			await c.env.db.batch([
@@ -244,7 +263,9 @@ const dbInit = {
 	// 2.0 及之前：最终表结构一次 batch 建好，不再逐步 ALTER
 	async intDB(c) {
 		const noticeContent = 'This project is for learning and communication only. Illegal use is prohibited. Please comply with local regulations. The author assumes no legal responsibility.' + '<br><br>' + '本项目仅供学习交流，禁止用于违法业务。<br>请遵守当地法规，作者不承担任何法律责任。';
-		try {
+		
+		
+	try {
 			await c.env.db.batch([
 				c.env.db.prepare(`
 				CREATE TABLE IF NOT EXISTS email (
