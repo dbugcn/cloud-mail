@@ -1,9 +1,8 @@
-// 邮件翻译服务：翻译使用单独指定的模型，不再复用验证码识别的默认模型
-// 模型：环境变量 translate_model（未配置时默认 '@cf/qwen/qwen3-30b-a3b-fp8'，多语言、中文强）
+// 邮件翻译服务：模型来源与验证码识别（ai-service.js）完全相同，不新增环境变量、不写死其他模型
+// 模型取部署配置 c.env.ai_model，未配置时沿用 ai-service 现有的回退逻辑
 // 开关：环境变量 enable_mail_translate（默认开启，设为 false / 0 / off 关闭）
 // 标题和正文分两次调用，纯文本进、纯文本出，不要求模型输出 JSON；源语言由模型自动识别，目标语言默认简体中文，前端按当前界面语言传入 zh-CN / en
 
-const DEFAULT_TRANSLATE_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
 const MAX_SUBJECT_LENGTH = 500;
 const MAX_TEXT_LENGTH = 8000;
 
@@ -72,7 +71,8 @@ class MailTranslateService {
         if (!subject && !text) {
             throw new Error('nothing to translate');
         }
-        const model = c.env.translate_model || DEFAULT_TRANSLATE_MODEL;
+        // 与 ai-service.js 完全相同的模型来源：部署配置 ai_model，未配置时沿用其默认模型
+        const model = c.env.ai_model || '@cf/meta/llama-3.1-8b-instruct-fast';
         const translatedSubject = subject ? await translateText(c, model, subject, targetName) : '';
         const translatedText = text ? await translateText(c, model, text, targetName) : '';
         return {
