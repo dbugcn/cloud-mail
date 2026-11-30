@@ -29,5 +29,5 @@ export function emailSend(form, progress) {
 
 // 邮件翻译：把详情页已解析的标题与正文发给后端翻译接口
  export function emailTranslate(data) {
-    return http.post('/email/translate', data, {timeout: 60 * 1000})
+    return http.post('/email/translate', data, {timeout: 60 * 1000, noMsg: true})
 }

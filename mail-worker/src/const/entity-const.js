@@ -141,6 +141,17 @@ export const settingConst = {
 		OPEN: 0,
 		CLOSE: 1
 	},
+	mailTranslate: {
+		OPEN: 0,
+		CLOSE: 1
+	},
+	mailTranslateTargetLang: {
+		AUTO: 'auto',
+		ZH_CN: 'zh-CN',
+		EN: 'en',
+		JA: 'ja',
+		KO: 'ko'
+	},
 	syncDelete: {
 		OPEN: 0,
 		CLOSE: 1
