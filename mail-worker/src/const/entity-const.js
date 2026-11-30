@@ -1,6 +1,5 @@
 import verifyRecordService from '../service/verify-record-service';
 
-
 export const userConst = {
 	status: {
 		NORMAL: 0,
@@ -8,14 +7,12 @@ export const userConst = {
 	}
 }
 
-
 export const accountConst = {
 	allReceive: {
 		CLOSE: 0,
 		OPEN: 1
 	}
 }
-
 
 export const roleConst = {
 	isDefault: {
@@ -32,13 +29,11 @@ export const roleConst = {
 	}
 }
 
-
 export const permConst = {
 	type: {
 		BUTTON: 2,
 	}
 }
-
 
 export const emailConst = {
 	type: {
@@ -62,7 +57,6 @@ export const emailConst = {
 	}
 }
 
-
 export const attConst = {
 	status: {
 		NORMAL: 0,
@@ -73,7 +67,6 @@ export const attConst = {
 		EMBED: 1
 	}
 }
-
 
 export const settingConst = {
 	register: {
@@ -169,14 +162,11 @@ export const settingConst = {
 	}
 }
 
-
 export const verifyRecordType = {
 	REG: 0,
 	ADD: 1,
 	LOGIN: 2,
 }
-
-
 
 
 export const isDel = {
