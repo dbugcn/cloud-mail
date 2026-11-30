@@ -142,12 +142,17 @@ async function handleTranslate() {
   translating.value = true
   try {
     const targetLang = String(locale.value || '').startsWith('zh') ? 'zh-CN' : 'en'
-    translated.value = await emailTranslate({
+    const data = await emailTranslate({
       subject: email.value.subject,
       text: email.value.text,
       html: email.value.content,
       targetLang
     })
+    // 只从响应对象上分别取 subject / text 赋值，不把整个响应或其他内容当作译文
+    translated.value = {
+      subject: (data && data.subject) || email.value.subject,
+      text: (data && data.text) || ''
+    }
     showTranslated.value = true
   } catch (e) {
     // axios 拦截器已弹出错误提示
@@ -165,7 +170,7 @@ const ccText = computed(() => formateReceive(email.value.cc))
 const sentViaEmail = computed(() => {
   const raw = String(email.value.senderEmail || '').trim()
   if (!raw) return ''
-  const matched = raw.match(/<([^>]+)>/)
+  const matched = raw.match(/<([^>]+)>/) 
   const address = (matched ? matched[1] : raw).trim()
   if (!address || address.toLowerCase() === String(email.value.sendEmail || '').trim().toLowerCase()) return ''
   return address
