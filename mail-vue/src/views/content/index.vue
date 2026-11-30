@@ -9,12 +9,14 @@
       </span>
       <Icon class="icon" v-if="emailStore.contentData.showReply" v-perm="'email:send'"  @click="openReply" icon="fluent-mdl2:reply" width="19" height="19" />
       <Icon class="icon" v-if="emailStore.contentData.showReply" v-perm="'email:send'"  @click="openForward" icon="iconoir:arrow-up-right" width="20" height="20" />
+      <el-button v-if="!showTranslated" class="translate-btn" size="small" type="primary" :loading="translating" @click="handleTranslate">{{ $t('translate') }}</el-button>
+      <el-button v-if="showTranslated" class="translate-btn" size="small" type="primary" @click="handleShowOriginal">{{ $t('showOriginal') }}</el-button>
     </div>
     <div></div>
     <el-scrollbar class="scrollbar">
       <div class="container">
         <div class="email-title">
-          {{ email.subject }}
+          {{ showTranslated && translated ? translated.subject : email.subject }}
         </div>
         <div class="content">
           <div class="email-info">
@@ -22,7 +24,7 @@
               <div class="send"><span class="send-source">{{$t('from')}}</span>
                 <div class="send-name" ref="sendNameRef" :class="{ 'is-wrapped': senderWrapped }">
                   <span class="send-name-title">{{ email.name }}</span>
-                  <span class="send-email"><{{ email.sendEmail }}></span>
+                  <span class="send-email">&lt;{{ email.sendEmail }}&gt;</span>
                   <span class="sent-via" v-if="sentViaEmail">
                     <el-tooltip effect="dark" :content="$t('sentVia', { email: sentViaEmail })">
                       <span>
@@ -43,7 +45,8 @@
             <el-alert v-if="email.status === 5" :closable="false" :title="$t('delayed')" class="email-msg" type="warning" show-icon />
           </div>
           <el-scrollbar class="htm-scrollbar" :class="!email.attList?.length ? 'bottom-distance' : ''">
-            <ShadowHtml class="shadow-html" :html="formatImage(email.content)" v-if="email.content" />
+            <ShadowHtml class="shadow-html" :html="formatImage(email.content)" v-if="email.content && !showTranslated" />
+            <pre v-else-if="showTranslated && translated" class="email-text" >{{ translated.text }}</pre>
             <pre v-else class="email-text" >{{email.text}}</pre>
           </el-scrollbar>
           <div class="att" v-if="email.attList?.length > 0">
@@ -86,7 +89,7 @@ import ShadowHtml from '@/components/shadow-html/index.vue'
 import {computed, reactive, ref, watch, onMounted, onUnmounted, nextTick} from "vue";
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {emailDelete, emailRead} from "@/request/email.js";
+import {emailDelete, emailRead, emailTranslate} from "@/request/email.js";
 import {Icon} from "@iconify/vue";
 import {useEmailStore} from "@/store/email.js";
 import {useAccountStore} from "@/store/account.js";
@@ -100,7 +103,7 @@ import {allEmailDelete} from "@/request/all-email.js";
 import {useUiStore} from "@/store/ui.js";
 import {useI18n} from "vue-i18n";
 import {EmailUnreadEnum} from "@/enums/email-enum.js";
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const uiStore = useUiStore();
 const settingStore = useSettingStore();
@@ -114,6 +117,10 @@ let senderResizeObserver = null
 const showPreview = ref(false)
 const srcList = reactive([])
 
+// 邮件翻译：译文只保存在当前页面状态里，不改动原文与邮件数据
+const translating = ref(false)
+const translated = ref(null)
+const showTranslated = ref(false)
 
 const email = computed(() => emailStore.contentData.email || {
   emailId: 0,
@@ -122,6 +129,36 @@ const email = computed(() => emailStore.contentData.email || {
   text: '',
   recipient: '[]',
 })
+
+// 切换邮件时回到原文，避免把上一封的译文显示在下一封上
+watch(() => email.value?.emailId, () => {
+  translated.value = null
+  showTranslated.value = false
+})
+
+// 目标语言跟随当前界面语言：中文界面译成中文，其他界面译成英文
+async function handleTranslate() {
+  if (translating.value || showTranslated.value) return
+  translating.value = true
+  try {
+    const targetLang = String(locale.value || '').startsWith('zh') ? 'zh-CN' : 'en'
+    translated.value = await emailTranslate({
+      subject: email.value.subject,
+      text: email.value.text,
+      html: email.value.content,
+      targetLang
+    })
+    showTranslated.value = true
+  } catch (e) {
+    // axios 拦截器已弹出错误提示
+  } finally {
+    translating.value = false
+  }
+}
+
+function handleShowOriginal() {
+  showTranslated.value = false
+}
 
 const ccText = computed(() => formateReceive(email.value.cc))
 
@@ -345,6 +382,9 @@ const handleDelete = () => {
   }
   .icon {
     cursor: pointer;
+  }
+  .translate-btn {
+    margin-left: auto;
   }
 }
 
