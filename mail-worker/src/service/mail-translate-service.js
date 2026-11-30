@@ -21,10 +21,10 @@ const TARGET_LANG_NAMES = {
 // 启发式检测源语言
 function detectSourceLang(sample) {
 	const text = String(sample || '').slice(0, DETECT_TEXT_LENGTH);
-	if /[\u3040-\u30ff]/.test(text)) return 'ja';
-	if /[\uac00-\ud7af]/.test(text)) return 'ko';
-	if /[\u4e00-\u9fff]/.test(text)) return 'zh';
-	if /[\u0400-\u04ff]/.test(text)) return 'ru';
+	if (/[\u3040-\u30ff]/.test(text)) return 'ja';
+	if (/[\uac00-\ud7af]/.test(text)) return 'ko';
+	if (/[\u4e00-\u9fff]/.test(text)) return 'zh';
+	if (/[\u0400-\u04ff]/.test(text)) return 'ru';
 	return 'en';
 }
 
@@ -91,7 +91,7 @@ class MailTranslateService {
 		if (sourceLang && sourceLang === targetCode) return { status: 'skipped', reason: 'same_language', sourceLang, subject, text, targetLang };
         // 与 ai-service.js 完全相同的模型来源：部署配置 ai_model，未配置时沿用其默认模型
         const model = c.env.ai_model || '@cf/meta/llama-3.1-8b-instruct-fast';
-        const translatedSubject = subject ? await translateText(c, model, subject, rule, targetName) : '';
+        let translatedSubject = subject ? await translateText(c, model, subject, rule, targetName) : '';
         const translatedText = text ? await translateText(c, model, text, rule, targetName) : '';
 		if (text.length >= 20 && translatedText.length > text.length * 3) throw new Error('translated text is abnormally long');
 		if (translatedSubject.length > subject.length * 3 ||  translatedSubject.length > 300) translatedSubject = subject;
